@@ -2,6 +2,8 @@
 
 Self-contained HTML pages for studying Islam. Open `index.html`: it shows each page under its own tab.
 
+![The tabbed hub](screenshots/hub.png)
+
 | Tab | File |
 | --- | --- |
 | Hadith | `hadith.html` + `hadith-data/` |
@@ -9,6 +11,24 @@ Self-contained HTML pages for studying Islam. Open `index.html`: it shows each p
 | Schools of Islamic Thought | `schools-of-islamic-thought.html` |
 
 To add a tab, add an entry to the `TOPICS` array in `index.html`.
+
+## Screenshots
+
+Search across both collections, with the English and Arabic side by side and matches highlighted:
+
+![Hadith search results](screenshots/hadith-search.png)
+
+The statistics dashboard — hadith by topic, narrators, length and more, every bar clickable through to the matching list:
+
+![Hadith statistics dashboard](screenshots/hadith-stats.png)
+
+The Story of Islam — a sourced, scrolling timeline:
+
+![The Story of Islam](screenshots/story.png)
+
+Schools of Islamic Thought:
+
+![Schools of Islamic Thought](screenshots/schools.png)
 
 ## Hadith
 
