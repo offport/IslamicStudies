@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hadith: Bukhari and Muslim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea, after sunnah.com: browse first. Collections, then the books of one, then the hadith of a
+   book with English and Arabic side by side and a small reference block under each. Search sits on top
+   of every view; filters and sorting stay folded away until wanted. Plain white: ink, rules, no colour. */
+:root{
+  color-scheme:light;
+  --paper:#ffffff; --ink:#15171a; --ink-soft:#5b6066; --rule:#e2e4e7; --wash:#f5f6f7; --mark:#fff1a8;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --naskh:"Noto Naskh Arabic","Geeza Pro","Amiri","Traditional Arabic","Segoe UI",Tahoma,serif;
+  --arsans:"IBM Plex Sans Arabic","SF Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html[lang=ar] body{font-family:var(--arsans);line-height:1.7}
+html[lang=ar] *{letter-spacing:0!important}
+html[lang=ar] h1,html[lang=ar] .t,html[lang=ar] .crumbs,html[lang=ar] .label,html[lang=ar] .f>span,html[lang=ar] .refs dt,
+html[lang=ar] .tag,html[lang=ar] .brow .r,html[lang=ar] .colcard .go{font-family:var(--arsans)}
+html[lang=ar] .label,html[lang=ar] .f>span,html[lang=ar] .refs dt,html[lang=ar] .tag{font-size:13px}
+[data-l=ar]{display:none} html[lang=ar] [data-l=ar]{display:block} html[lang=ar] [data-l=en]{display:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,p,ul,dl,dd{margin:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:32px 20px 72px}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+
+header{display:flex;flex-direction:column;gap:12px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#ui{border:1px solid var(--ink);background:var(--paper);padding:5px 14px;font-weight:600;font-size:14px}
+#ui:hover{background:var(--ink);color:var(--paper)}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(32px,7.5vw,56px);line-height:1;letter-spacing:-.03em;text-wrap:balance}
+html[lang=ar] h1{line-height:1.3}
+.sub{font-size:17px;color:var(--ink-soft);max-width:62ch}
+
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);margin-top:22px;padding:10px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.srow{display:flex;gap:8px}
+.srow input{flex:1;min-width:0;border:1px solid var(--ink);border-radius:0;background:var(--paper);padding:11px 12px;font-size:17px}
+.srow input::placeholder{color:var(--ink-soft)}
+select,.in{border:1px solid var(--ink);border-radius:0;background:var(--paper);padding:9px 10px;max-width:100%}
+.srow select{flex:none}
+
+.crumbs{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:18px;font-family:var(--display);font-weight:700;font-size:17px}
+.crumbs button{border:0;background:none;padding:0;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.crumbs button:hover{text-decoration-thickness:2px}
+.crumbs .sep{color:var(--ink-soft);font-weight:400}
+.crumbs .here{font-weight:900}
+
+details.tools{margin-top:14px;border:1px solid var(--rule)}
+details.tools[open]{border-color:var(--ink)}
+details summary{cursor:pointer;padding:10px 12px;font-weight:600;font-size:14.5px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 14px;padding:4px 12px 14px}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.f>span{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.f select,.f input{width:100%}
+.seg{display:flex;border:1px solid var(--ink)}
+.seg button{flex:1;border:0;background:var(--paper);padding:9px 6px;font-size:14px;white-space:nowrap}
+.seg button+button{border-inline-start:1px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:600}
+.chk{display:flex;align-items:center;gap:8px;font-size:14.5px;align-self:end;padding:8px 0}
+.chk input{width:17px;height:17px;accent-color:var(--ink)}
+
+.count{margin-top:16px;font-size:14px;color:var(--ink-soft);display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline}
+.count b{color:var(--ink)}
+.link{border:0;background:none;padding:0;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-align:start}
+.link:hover{text-decoration-thickness:2px}
+
+.crow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:18px}
+.crow .crumbs{margin-top:0}
+#statsbtn{flex:none;font-size:14.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.fchip{border:1px solid var(--ink);background:var(--paper);padding:4px 10px;font-size:14px;text-align:start}
+.fchip:hover{background:var(--ink);color:var(--paper)}
+.fchip:hover .tag{color:var(--paper)}
+
+/* statistics */
+.stats{margin-top:14px;display:flex;flex-direction:column;gap:40px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ink)}
+.tile{border:0;background:var(--paper);padding:16px 14px;text-align:start;display:flex;flex-direction:column;gap:4px;min-width:0}
+.tile+.tile{border-inline-start:1px solid var(--ink)}
+button.tile:hover{background:var(--wash)}
+.tn{font-family:var(--display);font-weight:900;font-size:clamp(24px,4.6vw,34px);line-height:1;letter-spacing:-.02em}
+.tl{font-weight:600;font-size:14.5px}
+.ts{font-size:12.5px;color:var(--ink-soft)}
+.sbox{border-top:2px solid var(--ink);padding-top:14px}
+.sbox h2{font-family:var(--display);font-weight:900;font-size:24px;line-height:1.15;letter-spacing:-.01em}
+html[lang=ar] .sbox h2,html[lang=ar] .tn{font-family:var(--arsans);font-weight:700}
+.snote{margin-top:8px;font-size:14px;color:var(--ink-soft);max-width:78ch}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13.5px;color:var(--ink-soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;display:inline-block}
+.sw.bukhari,.sg.bukhari{background:var(--ink)}
+.sw.muslim,.sg.muslim{background:#868c93}
+.bars{margin-top:10px}
+.brw{display:grid;grid-template-columns:minmax(120px,32%) 1fr 58px;gap:12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule)}
+.brw .bl{font-weight:500;font-size:14.5px;min-width:0;overflow-wrap:anywhere}
+.track{display:flex;gap:2px;height:20px;min-width:0}
+.sg{border:0;padding:0;height:100%;min-width:3px;flex:none}
+.sg:hover,.sg:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bn{font-family:var(--mono);font-size:13px;text-align:end}
+.plain{list-style:none;padding:0;margin-top:10px;display:grid;gap:8px}
+
+/* collections */
+.cols{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink);margin-top:14px}
+.colcard{border:0;background:var(--paper);padding:22px 18px 24px;text-align:start;display:flex;flex-direction:column;gap:8px;min-width:0}
+.colcard+.colcard{border-inline-start:1px solid var(--ink)}
+.colcard:hover{background:var(--wash)}
+.colcard .t{font-family:var(--display);font-weight:900;font-size:clamp(22px,4.4vw,30px);line-height:1.1;letter-spacing:-.01em}
+.colcard .ta{font-family:var(--naskh);font-size:24px;line-height:1.5}
+.colcard .m{font-size:14px;color:var(--ink-soft)}
+.colcard .go{margin-top:8px;padding-top:12px;border-top:2px solid var(--ink);font-family:var(--display);font-weight:700;font-size:15px}
+
+/* books of a collection */
+.books{margin-top:14px;border-top:2px solid var(--ink)}
+.brow{display:grid;grid-template-columns:44px 1fr 1fr auto;gap:4px 14px;align-items:baseline;width:100%;text-align:start;
+  border:0;border-bottom:1px solid var(--rule);background:var(--paper);padding:12px 6px}
+html[lang=ar] .brow{grid-template-columns:44px 1fr auto}
+.brow:hover{background:var(--wash)}
+.brow .n,.brow .r{font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);white-space:nowrap}
+.brow .t{font-weight:600}
+.brow .ta{font-family:var(--naskh);font-size:19px;line-height:1.6;direction:rtl;text-align:right}
+html[lang=ar] .brow .ta{text-align:start;font-weight:600}
+
+/* hadith */
+.hlist{margin-top:14px;border-top:2px solid var(--ink)}
+.h{padding:24px 0 22px;border-bottom:1px solid var(--rule)}
+.hd{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.ref{font-family:var(--display);font-weight:900;font-size:19px;letter-spacing:-.01em}
+html[lang=ar] .ref{font-family:var(--arsans);font-weight:700}
+.tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.txt{display:grid;gap:14px 36px;margin-top:12px}
+.txt.two{grid-template-columns:1fr 1fr}
+.en{direction:ltr;text-align:left;font-family:var(--body);font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+.ar{font-family:var(--naskh);font-size:21px;line-height:2.05;direction:rtl;text-align:right;overflow-wrap:anywhere}
+.ar.wait{font-family:inherit;font-size:13.5px;line-height:1.5;direction:inherit;text-align:start;color:var(--ink-soft)}
+mark{background:var(--mark);color:inherit;padding:0 1px}
+.refs{margin-top:16px;display:grid;grid-template-columns:max-content 1fr;gap:3px 16px;font-size:13.5px;color:var(--ink-soft)}
+.refs dt{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding-top:2px}
+.refs dd{color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.refs .link{font-weight:500}
+.ft{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px}
+.ft a{color:var(--ink);font-weight:600;text-underline-offset:3px}
+.empty{margin-top:14px;border:1px solid var(--ink);padding:26px 18px;color:var(--ink-soft)}
+.empty b{display:block;color:var(--ink);font-family:var(--display);font-weight:900;font-size:20px;margin-bottom:4px}
+#more{height:40px}
+
+details.about{margin-top:28px;border:1px solid var(--rule)}
+details.about .in2{padding:0 14px 14px;font-size:14.5px;color:var(--ink-soft)}
+details.about .in2 b{color:var(--ink)}
+details.about ul{margin:8px 0;padding-inline-start:20px}
+details.about li{margin:5px 0}
+details.about a{color:var(--ink)}
+
+@media (max-width:760px){
+  .txt.two{grid-template-columns:1fr}
+  .cols{grid-template-columns:1fr}
+  .colcard+.colcard{border-inline-start:0;border-top:1px solid var(--ink)}
+  .brow{grid-template-columns:34px 1fr auto}
+  .brow .ta{grid-column:2;text-align:left;direction:rtl;unicode-bidi:plaintext}
+  .srow{flex-wrap:wrap} .srow input{flex-basis:100%} .srow select{flex:1}
+  .tiles{grid-template-columns:1fr 1fr}
+  .tile:nth-child(3){border-inline-start:0}
+  .tile:nth-child(n+3){border-top:1px solid var(--ink)}
+  .brw{grid-template-columns:1fr 52px;gap:4px 10px}
+  .brw .bl{grid-column:1 / -1}
+  .wrap{padding-top:24px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <div class="hrow"><div class="label" data-i="eye"></div><button id="ui" type="button"></button></div>
+  <h1 data-i="h1"></h1>
+  <p class="sub" data-i="lead"></p>
+</header>
+
+<div class="bar">
+  <div class="srow">
+    <input id="q" type="search" autocomplete="off" spellcheck="false" data-ip="qph" data-ia="qaria">
+    <select id="scope" data-ia="scope">
+      <option value="all" data-i="scAll"></option>
+      <option value="text" data-i="scText"></option>
+      <option value="narrator" data-i="scNar"></option>
+      <option value="book" data-i="scBook"></option>
+    </select>
+  </div>
+</div>
+
+<div class="crow"><nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav><button class="link" id="statsbtn" type="button" data-i="statsBtn"></button></div>
+<div class="chips" id="chips" hidden></div>
+
+<details class="tools" id="tools">
+  <summary data-i="tools"></summary>
+  <div class="filters">
+    <div class="f"><span data-i="fCol"></span>
+      <div class="seg" id="col">
+        <button data-v="all" aria-pressed="true" data-i="colAll"></button><button data-v="bukhari" aria-pressed="false" data-i="colB"></button><button data-v="muslim" aria-pressed="false" data-i="colM"></button>
+      </div>
+    </div>
+    <label class="f"><span data-i="fTopic"></span><select id="topic"></select></label>
+    <label class="f"><span data-i="fBook"></span><select id="book"></select></label>
+    <label class="f"><span data-i="fNar"></span><input class="in" id="nar" list="narlist" data-ip="narph" autocomplete="off" spellcheck="false"><datalist id="narlist"></datalist></label>
+    <label class="f"><span data-i="fLen"></span>
+      <select id="len">
+        <option value="" data-i="lenAny"></option>
+        <option value="1" data-i="len1"></option>
+        <option value="2" data-i="len2"></option>
+        <option value="3" data-i="len3"></option>
+        <option value="4" data-i="len4"></option>
+        <option value="5" data-i="len5"></option>
+        <option value="6" data-i="len6"></option>
+      </select>
+    </label>
+    <label class="f"><span data-i="fSort"></span>
+      <select id="sort">
+        <option value="order" data-i="soOrder"></option>
+        <option value="rel" data-i="soRel"></option>
+        <option value="rev" data-i="soRev"></option>
+        <option value="short" data-i="soShort"></option>
+        <option value="long" data-i="soLong"></option>
+        <option value="narrator" data-i="soNar"></option>
+        <option value="book" data-i="soBook"></option>
+      </select>
+    </label>
+    <div class="f"><span data-i="fShow"></span>
+      <div class="seg" id="lang">
+        <button data-v="en" aria-pressed="false" data-i="shEn"></button><button data-v="both" aria-pressed="true" data-i="shBoth"></button><button data-v="ar" aria-pressed="false" data-i="shAr"></button>
+      </div>
+    </div>
+    <label class="f"><span data-i="fKind"></span>
+      <select id="kind">
+        <option value="" data-i="kAll"></option>
+        <option value="full" data-i="kFull"></option>
+        <option value="chain" data-i="kChain"></option>
+      </select>
+    </label>
+  </div>
+</details>
+
+<div class="count"><span id="count"></span><button class="link" id="clear" data-i="clear" hidden></button><span id="arstate"></span></div>
+
+<div id="list" aria-live="polite"></div>
+<div id="more"></div>
+
+<details class="about">
+  <summary data-i="about"></summary>
+  <div class="in2" data-l="en">
+    <p id="aboutcount"></p>
+    <ul>
+      <li><b>Each hadith carries:</b> its collection, its number, the book it sits in (English and Arabic title), its place inside that book, the narrator, a word count and a link to the same hadith on sunnah.com.</li>
+      <li><b>Numbers.</b> Bukhari uses the standard numbering 1 to 7563. Muslim uses the standard reference with a letter for each report under one number, such as 866a and 866b. Type <i>bukhari 52</i>, <i>muslim 866</i> or just <i>52</i> to jump to a number.</li>
+      <li><b>Search.</b> Every word must match. Put a phrase in quotes, such as <i>"day of resurrection"</i>. Put a minus in front of a word to leave it out, such as <i>fasting -ramadan</i>. Arabic can be typed with or without vowel marks. Apostrophes and capitals do not matter, so <i>aisha</i> finds 'Aisha and A'isha.</li>
+      <li><b>Narrator.</b> The name is taken from the opening words of the English translation (for example "Narrated Abu Huraira:"), so it is missing where the translation does not open with a name, and the same person can appear under more than one spelling. The narrator box matches any part of a name: <i>anas</i> finds both Anas and Anas bin Malik.</li>
+      <li><b>Grade.</b> Both collections are compilations of hadith their authors graded sahih (authentic), so every entry is marked Sahih. The source carries no separate grade per hadith.</li>
+      <li><b>Chain-only reports.</b> Muslim often repeats a hadith only to record another chain of transmitters. These are marked and can be hidden.</li>
+    </ul>
+    <p>Text and numbering: <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener">fawazahmed0/hadith-api</a>. Arabic book titles: <a href="https://github.com/AhmedBaset/hadith-json" target="_blank" rel="noopener">AhmedBaset/hadith-json</a>. Both draw on sunnah.com. The English is the Muhsin Khan translation for Bukhari and the Abdul Hamid Siddiqui translation for Muslim, as carried by those sources.</p>
+  </div>
+<div class="in2" data-l="ar">
+    <p id="aboutcountar"></p>
+    <ul>
+      <li><b>لكل حديث:</b> مجموعته، ورقمه، والكتاب الذي ورد فيه، وموضعه داخل الكتاب، والراوي، وعدد الكلمات، ورابط للحديث نفسه في موقع sunnah.com.</li>
+      <li><b>الأرقام.</b> يتبع البخاري الترقيم المعروف من 1 إلى 7563. ويتبع مسلم الرقم المعروف مع حرف لكل رواية تحت الرقم الواحد، مثل 866a و866b. اكتب «البخاري 52» أو «مسلم 866» أو «52» فقط للانتقال إلى رقم.</li>
+      <li><b>البحث.</b> يجب أن تتطابق كل الكلمات. ضع العبارة بين علامتي تنصيص مثل <span dir="rtl">"يوم القيامة"</span>. ضع علامة ناقص قبل الكلمة لاستبعادها مثل: الصيام -رمضان. يمكن كتابة العربية بالتشكيل أو بدونه، ولا فرق بين أشكال الألف والهمزة.</li>
+      <li><b>الراوي.</b> يؤخذ الاسم من مطلع الترجمة الإنجليزية ثم يُحوَّل إلى العربية، ولذلك يغيب حين لا تبدأ الترجمة باسم، وقد يظهر الشخص نفسه بأكثر من صيغة، وتبقى الأسماء التي لم يُتعرَّف عليها بالحروف اللاتينية. خانة الراوي تطابق أي جزء من الاسم: «أنس» يجد أنس وأنس بن مالك.</li>
+      <li><b>الدرجة.</b> جمع المؤلفان في المجموعتين ما صحّ عندهما، ولذلك وُسم كل حديث بـ«صحيح». لا يحمل المصدر درجة مستقلة لكل حديث.</li>
+      <li><b>روايات الإسناد فقط.</b> يكرر مسلم الحديث كثيرًا ليذكر إسنادًا آخر فقط. هذه الروايات موسومة ويمكن إخفاؤها.</li>
+    </ul>
+    <p>النص والترقيم: <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener">fawazahmed0/hadith-api</a>. أسماء الكتب بالعربية: <a href="https://github.com/AhmedBaset/hadith-json" target="_blank" rel="noopener">AhmedBaset/hadith-json</a>. وكلاهما يعتمد على sunnah.com.</p>
+  </div>
+</details>
+</main>
+
+<script>
+"use strict";
+const COLS=["bukhari","muslim"], PAGE=30;
+const $=id=>document.getElementById(id);
+const ROWS=[];            // every hadith, in collection order
+const BOOKS={};           // "bukhari:1" -> {c,n,en,ar,count}
+const TITLE={};           // collection id -> English title
+const st={q:"",scope:"all",col:"all",book:"",topic:"",nar:"",nk:"",len:"",kind:"",sort:"order",lang:"both",ui:"en",v:""};
+
+// ---------- interface language ----------
+const I18N={
+en:{eye:"Hadith",h1:"Sahih al-Bukhari and Sahih Muslim",
+  lead:"Both collections in full, in English and Arabic. Search the text, then narrow by collection, book and narrator, and sort the results.",
+  ui:"العربية",qph:"Search words, a narrator, a book, or a number such as bukhari 52",qaria:"Search hadith",scope:"Search in",
+  scAll:"Search everything",scText:"Hadith text only",scNar:"Narrator only",scBook:"Book title only",
+  loading:"Loading the hadith…",loadfail:"Could not load the hadith data",clear:"Clear search and filters",
+  arload:"Loading the Arabic text…",arfail:"Arabic text could not be loaded.",
+  fCol:"Collection",colAll:"Both",colB:"Bukhari",colM:"Muslim",fBook:"Book",allBooks:"All books",fNar:"Narrator",narph:"Any narrator",
+  fLen:"Length",lenAny:"Any length",lenS:"Short (up to 40 words)",lenM:"Medium (41 to 150 words)",lenL:"Long (over 150 words)",
+  fSort:"Sort by",soOrder:"Collection order",soRel:"Best match",soRev:"Collection order, last first",soShort:"Shortest first",
+  soLong:"Longest first",soNar:"Narrator A to Z",soBook:"Book title A to Z",
+  fShow:"Show",shEn:"English",shBoth:"Both",shAr:"Arabic",nochain:"Hide reports that only repeat a chain",
+  about:"About this data and how to search it",of:"of",hadith:"hadith",
+  none:"No hadith match.",noneTip:"Try fewer words, check the spelling of a name, or clear the filters.",
+  sahih:"Sahih",sahihTip:"Both collections hold hadith their authors graded authentic",
+  chain:"Chain only",chainTip:"Repeats an earlier hadith to record another chain of transmitters",
+  book:"Book",bookTip:"Show only this book",narrator:"Narrator:",narTip:"Show only this narrator",noNar:"not stated in the translation",
+  inbook:"In-book reference:",hadithN:"Hadith",words:"words",copy:"Copy",copied:"Copied",copyFail:"Copy failed",
+  open:"Open on sunnah.com ↗",arWait:"Arabic text is still loading…",untitled:"Untitled",sep:", "},
+ar:{eye:"الحديث",h1:"صحيح البخاري وصحيح مسلم",
+  lead:"المجموعتان كاملتان بالعربية والإنجليزية. ابحث في النص، ثم ضيّق النتائج بحسب المجموعة والكتاب والراوي، ورتّبها.",
+  ui:"English",qph:"ابحث بكلمة أو راوٍ أو كتاب أو رقم مثل: البخاري 52",qaria:"ابحث في الأحاديث",scope:"مجال البحث",
+  scAll:"ابحث في كل شيء",scText:"نص الحديث فقط",scNar:"الراوي فقط",scBook:"اسم الكتاب فقط",
+  loading:"جارٍ تحميل الأحاديث…",loadfail:"تعذّر تحميل بيانات الأحاديث",clear:"مسح البحث والتصفية",
+  arload:"جارٍ تحميل النص العربي…",arfail:"تعذّر تحميل النص العربي.",
+  fCol:"المجموعة",colAll:"الكل",colB:"البخاري",colM:"مسلم",fBook:"الكتاب",allBooks:"كل الكتب",fNar:"الراوي",narph:"أي راوٍ",
+  fLen:"الطول",lenAny:"أي طول",lenS:"قصير (حتى 40 كلمة)",lenM:"متوسط (41 إلى 150 كلمة)",lenL:"طويل (أكثر من 150 كلمة)",
+  fSort:"الترتيب",soOrder:"ترتيب المجموعة",soRel:"الأكثر مطابقة",soRev:"ترتيب المجموعة من الآخر",soShort:"الأقصر أولًا",
+  soLong:"الأطول أولًا",soNar:"الراوي أبجديًا",soBook:"اسم الكتاب أبجديًا",
+  fShow:"النص المعروض",shEn:"الإنجليزية",shBoth:"الاثنان",shAr:"العربية",nochain:"إخفاء الروايات التي تكرّر الإسناد فقط",
+  about:"عن هذه البيانات وطريقة البحث",of:"من",hadith:"حديث",
+  none:"لا توجد أحاديث مطابقة.",noneTip:"جرّب كلمات أقل، أو تحقق من كتابة الاسم، أو امسح التصفية.",
+  sahih:"صحيح",sahihTip:"المجموعتان تضمّان ما صحّ عند مؤلفيهما",
+  chain:"إسناد فقط",chainTip:"تكرار لحديث سابق لذكر إسناد آخر",
+  book:"الكتاب",bookTip:"اعرض هذا الكتاب فقط",narrator:"الراوي:",narTip:"اعرض هذا الراوي فقط",noNar:"غير مذكور في الترجمة",
+  inbook:"المرجع داخل الكتاب:",hadithN:"الحديث",words:"كلمة",copy:"نسخ",copied:"تم النسخ",copyFail:"تعذّر النسخ",
+  open:"افتح في sunnah.com ↗",arWait:"جارٍ تحميل النص العربي…",untitled:"بلا عنوان",sep:"، "}
+};
+const T=k=>I18N[st.ui][k];
+const isAr=()=>st.ui==="ar";
+const num=n=>n.toLocaleString("en");
+function paintUI(){
+  const h=document.documentElement; h.lang=st.ui; h.dir=isAr()?"rtl":"ltr";
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=T(e.dataset.i));
+  document.querySelectorAll("[data-ip]").forEach(e=>e.placeholder=T(e.dataset.ip));
+  document.querySelectorAll("[data-ia]").forEach(e=>e.setAttribute("aria-label",T(e.dataset.ia)));
+  $("ui").textContent=T("ui"); $("ui").lang=isAr()?"en":"ar";
+  document.title=T("h1");
+}
+
+// ---------- narrator names in Arabic: built word by word from the English spelling ----------
+const NAMES={};
+("abu=أبو abi=أبي aba=أبا bint=بنت um=أم umm=أم allah=الله huraira=هريرة hurairah=هريرة haraira=هريرة abdullah=عبد_الله anas=أنس aisha=عائشة umar=عمر "+
+"abbas=عباس jabir=جابر malik=مالك said=سعيد amr=عمرو sad=سعد khudri=الخدري musa=موسى salama=سلمة zaid=زيد masud=مسعود sahl=سهل bara=البراء nafi=نافع "+
+"qatada=قتادة qatida=قتادة urwa=عروة ali=علي abd=عبد shuba=شعبة jubair=جبير khalid=خالد muhammad=محمد salim=سالم samura=سمرة qais=قيس amir=عامر "+
+"yazid=يزيد hisham=هشام kab=كعب rahman=الرحمن abdur-rahman=عبد_الرحمن bakr=بكر ansari=الأنصاري hudhaifa=حذيفة asma=أسماء thabit=ثابت zuhri=الزهري "+
+"uqba=عقبة azib=عازب ubaidullah=عبيد_الله imran=عمران humaid=حميد jarir=جرير rafi=رافع dharr=ذر dhar=ذر wail=وائل usama=أسامة as=العاص bakra=بكرة "+
+"adi=عدي amash=الأعمش husain=حصين al-husain=الحسين yahya=يحيى juraij=جريج zubair=الزبير uthman=عثمان masruq=مسروق shihab=شهاب aufa=أوفى makhrama=مخرمة "+
+"mulaika=مليكة ata=عطاء hatim=حاتم harith=الحارث saidi=الساعدي ashari=الأشعري waqqas=وقاص burda=بردة sulaiman=سليمان atiyya=عطية talha=طلحة "+
+"khadij=خديج hammam=همام miswar=المسور bashir=بشير juhani=الجهني shaqiq=شقيق ibrahim=إبراهيم sufyan=سفيان dinar=دينار ubaid=عبيد juhaifa=جحيفة "+
+"jafar=جعفر alqama=علقمة ubada=عبادة mughira=المغيرة mutim=مطعم aswad=الأسود jundub=جندب jundab=جندب asim=عاصم khattab=الخطاب maimuna=ميمونة wahb=وهب "+
+"wahab=وهب hazim=حازم munabbih=منبه marwan=مروان ayyub=أيوب aiyub=أيوب zainab=زينب buraida=بريدة akwa=الأكوع samit=الصامت musaiyab=المسيب numan=النعمان "+
+"talib=طالب mujahid=مجاهد auf=عوف qasim=القاسم aslam=أسلم ishaq=إسحاق is-haq=إسحاق suwaid=سويد hafsa=حفصة amra=عمرة safwan=صفوان muawiya=معاوية "+
+"abdur=عبد abdul=عبد tawus=طاوس hakim=حكيم yala=يعلى tamim=تميم ikrima=عكرمة muadh=معاذ khabbab=خباب ismail=إسماعيل saib=السائب buhaina=بحينة "+
+"haritha=حارثة thalaba=ثعلبة rabia=ربيعة abbad=عباد yasar=يسار fatima=فاطمة laila=ليلى arqam=أرقم hizam=حزام rabi=الربيع mamar=معمر sirin=سيرين "+
+"seereen=سيرين ujra=عجرة thauban=ثوبان mahmud=محمود aun=عون mughaffal=مغفل hakam=الحكم hathma=حثمة muslim=مسلم yunus=يونس suhail=سهيل kuraib=كريب "+
+"humran=حمران umaiya=أمية umayya=أمية usaid=أسيد ziyad=زياد qilaba=قلابة utba=عتبة umama=أمامة aus=أوس umair=عمير hasan=الحسن ubayy=أبي ubai=أبي "+
+"aziz=العزيز huwairith=الحويرث mutarrif=مطرف musab=مصعب zahdam=زهدم tariq=طارق kathir=كثير jamra=جمرة maimun=ميمون hani=هانئ fadl=الفضل salman=سلمان "+
+"habib=حبيب sabra=سبرة tufail=الطفيل laithi=الليثي khuzai=الخزاعي aslami=الأسلمي jabal=جبل warrad=وراد maqil=معقل hanzala=حنظلة iyas=إياس shuraih=شريح "+
+"habiba=حبيبة khushani=الخشني ammar=عمار minhal=المنهال barza=برزة shaibani=الشيباني sharik=شريك mujashi=مجاشع shabi=الشعبي mansur=منصور darda=الدرداء "+
+"taimi=التيمي itban=عتبان rifaa=رفاعة abis=عابس salih=صالح jahsh=جحش yaman=اليمان rabah=رباح shaiba=شيبة bajali=البجلي safiyya=صفية safiya=صفية "+
+"naufal=نوفل nadra=نضرة muzani=المزني hamza=حمزة mabad=معبد dahhak=الضحاك thumama=ثمامة zuhair=زهير araj=الأعرج ubaida=عبيدة surad=صرد shaddad=شداد "+
+"suhaib=صهيب walid=الوليد bishr=بشر zirr=زر adawi=العدوي harb=حرب sulaim=سليم hammad=حماد simak=سماك waqid=واقد mazini=المازني muadha=معاذة abza=أبزى "+
+"awwam=العوام hurmuz=هرمز muhriz=محرز jabala=جبلة ala=العلاء nadr=النضر kaisan=كيسان nufail=نفيل zama=زمعة yasir=ياسر hilal=هلال umara=عمارة "+
+"hadrami=الحضرمي ahnaf=الأحنف munkadir=المنكدر murra=مرة busr=بسر hunaif=حنيف").split(" ").forEach(x=>{ const [k,v]=x.split("="); NAMES[k]=v.replace(/_/g," "); });
+const narCache=new Map();
+function narAr(name){
+  if(narCache.has(name)) return narCache.get(name);
+  const toks=name.toLowerCase().replace(/['`\u2018\u2019]/g,"").split(/\s+/), out=[]; let ok=true, and=false;
+  toks.forEach((raw,i)=>{
+    const t=raw.replace(/[.,]+$/,""); let v;
+    if(t==="b"||t==="bin") v="بن";
+    else if(t==="ibn") v=i?"بن":"ابن";
+    else if(t==="and"){ and=true; return; }
+    else{
+      v=NAMES[t];
+      if(!v){ const m=t.match(/^(?:al|az|as|ar|an|ash|ad|at)-(.+)$/); if(m&&NAMES[m[1]]) v=NAMES[m[1]].startsWith("ال")?NAMES[m[1]]:"ال"+NAMES[m[1]]; }
+    }
+    if(!v){ ok=false; return; }
+    out.push(and?"و"+v:v); and=false;
+  });
+  const res=ok&&out.length?out.join(" "):"";
+  narCache.set(name,res); return res;
+}
+const narName=r=>isAr()&&r.narA?r.narA:r.nar;
+const bookName=b=>isAr()?(b.ar||b.en):b.en;
+const colName=c=>isAr()?TITLE_AR[c]:TITLE[c];
+const W=r=>isAr()&&r.wa?r.wa:r.w;
+const TITLE_AR={};
+let arReady={}, results=[], shown=0, terms=null;
+
+// ---------- text normalising: one form for the data and for what is typed ----------
+const AR_MARKS=/[ً-ٰٟـۖ-ۭ]/g;
+function norm(s){
+  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(AR_MARKS,"")
+    .replace(/['`‘’ʿʾ]/g,"").replace(/[-–—]/g," ")
+    .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+    .replace(/\s+/g," ").trim();
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+
+// ---------- loading ----------
+function loadScript(src){
+  return new Promise((ok,bad)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=()=>bad(new Error(src)); document.head.appendChild(s); });
+}
+async function boot(){
+  try{ await Promise.all(COLS.map(c=>loadScript("hadith-data/"+c+".en.js"))); }
+  catch(e){ $("count").textContent=T("loadfail")+" ("+e.message+")."; return; }
+  COLS.forEach(c=>{
+    const d=window.HADITH[c]; TITLE[c]=d.title; TITLE_AR[c]=d.titleAr;
+    d.books.forEach(b=>BOOKS[c+":"+b[0]]={c,n:b[0],en:b[1]||"Untitled",ar:b[2]||"",count:0,t:topicOf(c,b[0])});
+    d.rows.forEach((r,i)=>{
+      const bk=BOOKS[c+":"+r[2]]; bk.count++;
+      const na=r[4]?narAr(r[4]):"";
+      ROWS.push({c,i,o:ROWS.length,n:r[0],ref:r[1],b:r[2],ib:r[3],t:bk.t,nar:r[4],narA:na,nk:r[4]?(na||norm(r[4])):"",ch:r[5],en:r[6],ar:null,
+        w:r[6]?r[6].split(" ").length:0, wa:0, ht:norm(r[6]), hn:norm(r[4]+" "+na), hb:norm(bk.en+" "+bk.ar), ha:""});
+    });
+    window.HADITH[c]=null;
+  });
+  buildNarrators();
+  const n=c=>num(ROWS.filter(r=>r.c===c).length);
+  $("aboutcount").textContent=COLS.map(c=>TITLE[c]+": "+n(c)+" hadith").join(". ")+
+    ". A few numbers have no text in the source and are left out (9 in Bukhari, 203 in Muslim, most of them in Muslim's introduction).";
+  $("aboutcountar").textContent=COLS.map(c=>TITLE_AR[c]+": "+n(c)+" حديثًا").join(". ")+
+    ". تُركت أرقام قليلة لا نص لها في المصدر (9 في البخاري و203 في مسلم، وأكثرها في مقدمة مسلم).";
+  readHash(); paintUI(); apply();
+  COLS.forEach(loadArabic);
+}
+function loadArabic(c){
+  arState();
+  loadScript("hadith-data/"+c+".ar.js").then(()=>{
+    const a=window.HADITH_AR[c], rows=ROWS.filter(r=>r.c===c); let k=0;
+    (function step(){                       // in slices, so typing stays smooth while 8 MB of Arabic is indexed
+      const end=Math.min(k+1200,rows.length);
+      for(;k<end;k++){ const r=rows[k]; r.ar=a[r.i]||""; r.ha=norm(r.ar); r.wa=r.ar?r.ar.split(" ").length:0; if(!r.w) r.w=r.wa; }
+      if(k<rows.length) setTimeout(step,0);
+      else{ window.HADITH_AR[c]=null; arReady[c]=true; arState(); apply(true); }
+    })();
+  }).catch(()=>{ arReady[c]="failed"; arState(); });
+}
+function arState(){
+  const bad=COLS.some(c=>arReady[c]==="failed"), done=COLS.every(c=>arReady[c]===true);
+  $("arstate").textContent=bad?T("arfail"):done?"":T("arload");
+}
+
+// ---------- filter controls ----------
+function fillBooks(){
+  fillTopics();
+  const sel=$("book"), keep=st.book; sel.innerHTML=""; sel.appendChild(new Option(T("allBooks"),""));
+  COLS.filter(c=>st.col==="all"||st.col===c).forEach(c=>{
+    const g=document.createElement("optgroup"); g.label=colName(c);
+    Object.values(BOOKS).filter(b=>b.c===c).forEach(b=>{
+      const o=document.createElement("option"); o.value=c+":"+b.n;
+      o.textContent=b.n+". "+bookName(b)+" ("+b.count+")"; g.appendChild(o);
+    });
+    sel.appendChild(g);
+  });
+  sel.value=keep; if(sel.value!==keep){ st.book=""; sel.value=""; }
+}
+function fillNarrators(){
+  const m=new Map();
+  ROWS.forEach(r=>{ if(r.nar&&(st.col==="all"||st.col===r.c)){ const k=narName(r); m.set(k,(m.get(k)||0)+1); } });
+  $("narlist").innerHTML=[...m].sort((a,b)=>b[1]-a[1]).slice(0,400)
+    .map(([n,k])=>`<option value="${esc(n)}">${k} ${T("hadith")}</option>`).join("");
+}
+
+// ---------- searching ----------
+function parse(q){
+  const out={inc:[],exc:[],num:null,numCol:null};
+  q=q.replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x660);
+  const m=q.trim().match(/^(bukhari|muslim|\u0627\u0644\u0628\u062e\u0627\u0631\u064a|\u0628\u062e\u0627\u0631\u064a|\u0645\u0633\u0644\u0645)?\s*#?\s*(\d+(?:\.\d+)?[a-z]?)$/i);
+  if(m){ out.num=m[2].toLowerCase(); const c=(m[1]||"").toLowerCase();
+    out.numCol=!c?null:c==="muslim"||c==="\u0645\u0633\u0644\u0645"?"muslim":"bukhari"; return out; }
+  const re=/(-?)"([^"]+)"|(-?)(\S+)/g; let x;
+  while((x=re.exec(q))){
+    const neg=(x[1]||x[3])==="-", t=norm(x[2]||x[4]||"");
+    if(t) (neg?out.exc:out.inc).push(t);
+  }
+  return out;
+}
+function has(r,t){
+  switch(st.scope){
+    case "text": return r.ht.includes(t)||r.ha.includes(t);
+    case "narrator": return r.hn.includes(t);
+    case "book": return r.hb.includes(t);
+    default: return r.ht.includes(t)||r.hn.includes(t)||r.hb.includes(t)||r.ha.includes(t);
+  }
+}
+function occurrences(h,t){ let n=0,i=0; while(n<20&&(i=h.indexOf(t,i))>-1){ n++; i+=t.length; } return n; }
+function score(r){
+  let s=0;
+  for(const t of terms.inc){ s+=occurrences(r.ht,t)+occurrences(r.ha,t); if(r.hn.includes(t)) s+=8; if(r.hb.includes(t)) s+=4; }
+  return s*40/(40+Math.sqrt(r.w));          // a short hadith about the words ranks above a long one that mentions them
+}
+function numMatch(r){
+  if(terms.numCol&&terms.numCol!==r.c) return false;
+  const q=terms.num, ref=r.ref.toLowerCase();
+  return ref===q || (/^\d+$/.test(q) && ref.replace(/[a-z]$/,"").replace(/\.\d+$/,"")===q);
+}
+
+function apply(keepPlace,push){
+  if(!ROWS.length) return;
+  terms=parse(st.q);
+  const nar=norm(st.nar), [bc,bn]=st.book?st.book.split(":"):[null,null];
+  results=ROWS.filter(r=>{
+    if(st.col!=="all"&&r.c!==st.col) return false;
+    if(bc&&(r.c!==bc||String(r.b)!==bn)) return false;
+    if(nar&&!r.hn.includes(nar)) return false;
+    if(st.topic&&r.t!==st.topic) return false;
+    if(st.nk&&r.nk!==st.nk) return false;
+    if(st.kind&&(st.kind==="chain")!==!!r.ch) return false;
+    if(st.len&&lenBucket(W(r))!==st.len) return false;
+    if(terms.num) return numMatch(r);
+    for(const t of terms.inc) if(!has(r,t)) return false;
+    for(const t of terms.exc) if(has(r,t)) return false;
+    return true;
+  });
+  const by={
+    order:(a,b)=>a.o-b.o, rev:(a,b)=>b.o-a.o,
+    short:(a,b)=>W(a)-W(b)||a.o-b.o, long:(a,b)=>W(b)-W(a)||a.o-b.o,
+    narrator:(a,b)=>(!a.nar-!b.nar)||narName(a).replace(/^['`]+/,"").localeCompare(narName(b).replace(/^['`]+/,""),st.ui)||a.o-b.o,
+    book:(a,b)=>bookName(BOOKS[a.c+":"+a.b]).localeCompare(bookName(BOOKS[b.c+":"+b.b]),st.ui)||a.o-b.o
+  };
+  if(st.sort==="rel"&&terms.inc.length){ const sc=new Map(results.map(r=>[r,score(r)])); results.sort((a,b)=>sc.get(b)-sc.get(a)||a.o-b.o); }
+  else results.sort(by[st.sort]||by.order);
+
+  draw(keepPlace);
+  writeHash(push);
+}
+
+// ---------- topics: the books of both collections grouped by subject ----------
+// b = book numbers in Sahih al-Bukhari, m = book numbers in Sahih Muslim. Every book sits in exactly one topic.
+const TOPICS=[
+  {id:"faith",en:"Faith and creed",ar:"الإيمان والعقيدة",b:[1,2,82,97],m:[1,46,51]},
+  {id:"knowledge",en:"Knowledge and the Sunnah",ar:"العلم والسنة",b:[3,95,96],m:[0,47]},
+  {id:"purity",en:"Purification",ar:"الطهارة",b:[4,5,6,7],m:[2,3]},
+  {id:"prayer",en:"Prayer",ar:"الصلاة",b:[8,9,10,11,12,13,14,15,16,17,18,19,20,21,22],m:[4,5,6,7,8,9,10]},
+  {id:"funerals",en:"Funerals",ar:"الجنائز",b:[23],m:[11]},
+  {id:"zakat",en:"Zakat and charity",ar:"الزكاة والصدقة",b:[24],m:[12]},
+  {id:"fasting",en:"Fasting",ar:"الصيام",b:[30,31,32,33],m:[13,14]},
+  {id:"hajj",en:"Pilgrimage",ar:"الحج والعمرة",b:[25,26,27,28,29],m:[15]},
+  {id:"trade",en:"Trade and property",ar:"البيوع والمعاملات",b:[34,35,36,37,38,39,40,41,42,43,45,47,48,51],m:[21,22,24,31]},
+  {id:"law",en:"Law, courts and punishments",ar:"القضاء والحدود والأحكام",b:[44,46,49,50,52,53,54,86,87,88,89,90],m:[20,28,29,30]},
+  {id:"wills",en:"Wills, inheritance, oaths and vows",ar:"الوصايا والفرائض والأيمان والنذور",b:[55,83,84,85],m:[23,25,26,27]},
+  {id:"family",en:"Marriage and family",ar:"النكاح والأسرة",b:[67,68,69],m:[16,17,18,19]},
+  {id:"jihad",en:"Jihad and expeditions",ar:"الجهاد والمغازي",b:[56,57,58,64],m:[32]},
+  {id:"government",en:"Government",ar:"الإمارة",b:[93],m:[33]},
+  {id:"prophets",en:"Creation and the prophets",ar:"بدء الخلق والأنبياء",b:[59,60],m:[]},
+  {id:"virtues",en:"The Prophet and his Companions",ar:"فضائل النبي والصحابة",b:[61,62,63],m:[43,44]},
+  {id:"quran",en:"The Qur'an and its commentary",ar:"القرآن والتفسير",b:[65,66],m:[56]},
+  {id:"food",en:"Food, drink and hunting",ar:"الأطعمة والأشربة والصيد",b:[70,71,72,73,74],m:[34,35,36]},
+  {id:"medicine",en:"Medicine and the sick",ar:"الطب والمرضى",b:[75,76],m:[]},
+  {id:"dress",en:"Dress and adornment",ar:"اللباس والزينة",b:[77],m:[37]},
+  {id:"manners",en:"Manners and conduct",ar:"الأدب والأخلاق",b:[78,79],m:[38,39,40,41,45]},
+  {id:"dua",en:"Supplication and repentance",ar:"الدعاء والذكر والتوبة",b:[80,94],m:[48,50]},
+  {id:"heart",en:"Softening the heart",ar:"الرقاق والزهد",b:[81],m:[49,55]},
+  {id:"dreams",en:"Dreams",ar:"الرؤيا",b:[91],m:[42]},
+  {id:"end",en:"End times, Paradise and Hell",ar:"الفتن وأشراط الساعة والجنة والنار",b:[92],m:[52,53,54]}
+];
+const TOPIC={}; TOPICS.forEach(t=>TOPIC[t.id]=t);
+const topicOf=(c,n)=>{ const t=TOPICS.find(t=>(c==="bukhari"?t.b:t.m).includes(n)); return t?t.id:""; };
+const topicName=id=>TOPIC[id]?(isAr()?TOPIC[id].ar:TOPIC[id].en):"";
+function fillTopics(){
+  const sel=$("topic"); sel.innerHTML=""; sel.appendChild(new Option(T("allTopics"),""));
+  TOPICS.forEach(t=>sel.appendChild(new Option(topicName(t.id),t.id)));
+  sel.value=st.topic;
+}
+
+// One entry per narrator. The key is the Arabic form of the name where there is one, which joins spellings
+// such as "Anas bin Malik" and "Anas b. Malik"; otherwise it is the English name.
+const NK={};
+function buildNarrators(){
+  const forms={};
+  ROWS.forEach(r=>{ if(!r.nk) return;
+    const e=NK[r.nk]||(NK[r.nk]={n:0,en:"",ar:r.narA}); e.n++;
+    const f=forms[r.nk]||(forms[r.nk]={}); f[r.nar]=(f[r.nar]||0)+1; });
+  for(const k in forms) NK[k].en=Object.entries(forms[k]).sort((a,b)=>b[1]-a[1])[0][0];
+}
+const nkName=k=>NK[k]?(isAr()&&NK[k].ar?NK[k].ar:NK[k].en):k;
+const lenBucket=w=>w<=20?"1":w<=40?"2":w<=80?"3":w<=150?"4":w<=300?"5":"6";
+
+// ---------- statistics ----------
+Object.assign(I18N.en,{stats:"Statistics",statsBtn:"Statistics",statsTip:"Select any bar, name or number to open those hadith.",
+  fTopic:"Topic",allTopics:"All topics",fKind:"Reports",kAll:"All reports",kFull:"Full reports only",kChain:"Chain-only repeats",
+  len1:"1 to 20 words",len2:"21 to 40 words",len3:"41 to 80 words",len4:"81 to 150 words",len5:"151 to 300 words",len6:"Over 300 words",
+  remove:"Remove this filter",sTotal:"Hadith in all",sBooks:"Books",sNarr:"Narrators named",sAvg:"Average length",wordsEach:"words",
+  sTopic:"Hadith by topic",sTopicNote:"A topic groups the books that cover one subject in each collection. A hadith is counted under the topic of the book it sits in, so a hadith about prayer that sits in a book on travel counts under that book's topic.",
+  sAuth:"Authenticity",
+  sAuthNote:"Both books collect only hadith their compilers judged sahih (authentic), and Sunni scholarship ranks them as the two most reliable collections. So there is no less authentic group to count here: the source gives no grade below sahih for any of these hadith. Grades such as hasan (good) and da'if (weak) belong to other collections, such as the four Sunan.",
+  sGraded:"Graded sahih",sKinds:"What can be told apart is a full report from one that only repeats an earlier hadith to record another chain of narrators:",
+  kFullL:"Full reports",kChainL:"Chain-only repeats",
+  sNar:"Most frequent narrators",sNarNote:"The narrator is the name that opens the English translation. {n} hadith have no narrator named and are left out of this chart.",
+  sLen:"Length of hadith",sLenNote:"Counted in words of the English translation (of the Arabic text when the page is in Arabic).",
+  sBig:"Largest books",sLong:"Longest hadith",share:"of all hadith"});
+Object.assign(I18N.ar,{stats:"إحصاءات",statsBtn:"الإحصاءات",statsTip:"اختر أي شريط أو اسم أو رقم لفتح تلك الأحاديث.",
+  fTopic:"الموضوع",allTopics:"كل الموضوعات",fKind:"الروايات",kAll:"كل الروايات",kFull:"الروايات الكاملة فقط",kChain:"تكرار الإسناد فقط",
+  len1:"1 إلى 20 كلمة",len2:"21 إلى 40 كلمة",len3:"41 إلى 80 كلمة",len4:"81 إلى 150 كلمة",len5:"151 إلى 300 كلمة",len6:"أكثر من 300 كلمة",
+  remove:"إزالة هذه التصفية",sTotal:"مجموع الأحاديث",sBooks:"الكتب",sNarr:"رواة مذكورون",sAvg:"متوسط الطول",wordsEach:"كلمة",
+  sTopic:"الأحاديث بحسب الموضوع",sTopicNote:"الموضوع يجمع الكتب التي تتناول بابًا واحدًا في كل مجموعة. يُحسب الحديث ضمن موضوع الكتاب الذي ورد فيه.",
+  sAuth:"درجة الصحة",
+  sAuthNote:"الكتابان لا يجمعان إلا ما صحّ عند مؤلفيهما، وهما عند أهل السنة أصحّ كتب الحديث. فليس هنا قسم أقل صحة يمكن عدّه: المصدر لا يذكر درجة دون الصحيح لأي من هذه الأحاديث. أما درجات مثل الحسن والضعيف فتوجد في كتب أخرى كالسنن الأربع.",
+  sGraded:"صحيح",sKinds:"الذي يمكن تمييزه هو الرواية الكاملة من الرواية التي تكرر حديثًا سابقًا لذكر إسناد آخر فقط:",
+  kFullL:"روايات كاملة",kChainL:"تكرار الإسناد فقط",
+  sNar:"أكثر الرواة رواية",sNarNote:"الراوي هو الاسم الذي تبدأ به الترجمة الإنجليزية. {n} حديثًا لم يُذكر فيها راوٍ ولم تدخل في هذا الرسم.",
+  sLen:"طول الأحاديث",sLenNote:"محسوب بعدد كلمات النص العربي.",
+  sBig:"أكبر الكتب",sLong:"أطول الأحاديث",share:"من مجموع الأحاديث"});
+
+const goAttr=o=>`data-go="${esc(JSON.stringify(o))}"`;
+function tally(keyOf){
+  const m=new Map();
+  for(const r of ROWS){ const k=keyOf(r); if(k===""||k==null) continue;
+    let e=m.get(k); if(!e) m.set(k,e={bukhari:0,muslim:0,total:0}); e[r.c]++; e.total++; }
+  return m;
+}
+function barRow(label,e,max,go){
+  const segs=COLS.map(c=>e[c]?`<button class="sg ${c}" style="width:${Math.max(e[c]/max*100,.5)}%" ${goAttr({...go,col:c})}
+    title="${esc(label)} · ${esc(colName(c))}: ${num(e[c])}" aria-label="${esc(label)}, ${esc(colName(c))}: ${num(e[c])} ${T("hadith")}"></button>`:"").join("");
+  return `<div class="brw"><button class="link bl" ${goAttr(go)}>${esc(label)}</button><span class="track">${segs}</span><span class="bn">${num(e.total)}</span></div>`;
+}
+function chart(title,note,rows){
+  const max=Math.max(...rows.map(r=>r[1].total));
+  return `<section class="sbox"><h2>${title}</h2>${note?`<p class="snote">${note}</p>`:""}
+    <div class="legend">${COLS.map(c=>`<span><i class="sw ${c}"></i>${esc(colName(c))}</span>`).join("")}</div>
+    <div class="bars">${rows.map(([label,e,go])=>barRow(label,e,max,go)).join("")}</div></section>`;
+}
+function statsHTML(){
+  const per={}; COLS.forEach(c=>per[c]=ROWS.filter(r=>r.c===c));
+  const avg=c=>Math.round(per[c].reduce((s,r)=>s+W(r),0)/per[c].length);
+  const tiles=`<div class="tiles">
+    <div class="tile"><span class="tn">${num(ROWS.length)}</span><span class="tl">${T("sTotal")}</span></div>
+    ${COLS.map(c=>`<button class="tile" ${goAttr({col:c})}><span class="tn">${num(per[c].length)}</span><span class="tl">${esc(colName(c))}</span>
+      <span class="ts">${Object.values(BOOKS).filter(b=>b.c===c).length} ${T("books")} · ${T("sAvg")} ${avg(c)} ${T("wordsEach")}</span></button>`).join("")}
+    <div class="tile"><span class="tn">${num(Object.keys(NK).length)}</span><span class="tl">${T("sNarr")}</span></div>
+  </div>`;
+
+  const byTopic=tally(r=>r.t);
+  const topics=[...byTopic].sort((a,b)=>b[1].total-a[1].total).map(([id,e])=>[topicName(id),e,{topic:id}]);
+
+  const byKind=tally(r=>r.ch?"chain":"full");
+  const kinds=["full","chain"].filter(k=>byKind.has(k)).map(k=>[T(k==="full"?"kFullL":"kChainL"),byKind.get(k),{kind:k}]);
+  const all={bukhari:per.bukhari.length,muslim:per.muslim.length,total:ROWS.length};
+  const auth=`<section class="sbox"><h2>${T("sAuth")}</h2><p class="snote">${T("sAuthNote")}</p>
+    <div class="legend">${COLS.map(c=>`<span><i class="sw ${c}"></i>${esc(colName(c))}</span>`).join("")}</div>
+    <div class="bars">${barRow(T("sGraded")+" · 100%",all,all.total,{})}</div>
+    <p class="snote" style="margin-top:14px">${T("sKinds")}</p>
+    <div class="bars">${kinds.map(([l,e,g])=>barRow(l+" · "+Math.round(e.total/ROWS.length*100)+"%",e,all.total,g)).join("")}</div></section>`;
+
+  const byNar=tally(r=>r.nk);
+  const nars=[...byNar].sort((a,b)=>b[1].total-a[1].total).slice(0,20).map(([k,e])=>[nkName(k),e,{nk:k}]);
+  const unnamed=ROWS.filter(r=>!r.nk).length;
+
+  const byLen=tally(r=>lenBucket(W(r)));
+  const lens=["1","2","3","4","5","6"].filter(k=>byLen.has(k)).map(k=>[T("len"+k),byLen.get(k),{len:k}]);
+
+  const big=Object.values(BOOKS).sort((a,b)=>b.count-a.count).slice(0,15).map(b=>{
+    const e={bukhari:0,muslim:0,total:b.count}; e[b.c]=b.count;
+    return [b.n+". "+bookName(b),e,{book:b.c+":"+b.n}];
+  });
+  const longest=COLS.map(c=>{ const r=per[c].reduce((a,b)=>W(b)>W(a)?b:a);
+    return `<li><button class="link" ${goAttr(r.ref?{q:c+" "+r.ref}:{book:c+":"+r.b,sort:"long"})}>${esc(refLabel(r))}</button> <span class="tag">${num(W(r))} ${T("words")}</span></li>`; }).join("");
+
+  return `<div class="stats">${tiles}
+    ${chart(T("sTopic"),T("sTopicNote"),topics)}
+    ${auth}
+    ${chart(T("sNar"),T("sNarNote").replace("{n}",num(unnamed)),nars)}
+    ${chart(T("sLen"),T("sLenNote"),lens)}
+    ${chart(T("sBig"),"",big)}
+    <section class="sbox"><h2>${T("sLong")}</h2><ul class="plain">${longest}</ul></section>
+  </div>`;
+}
+// The filters in force, each removable. They are how a click on a chart shows what it applied.
+function chips(v){
+  const items=[];
+  if(v==="list"){
+    if(st.topic) items.push(["topic",T("fTopic"),topicName(st.topic)]);
+    if(st.nk) items.push(["nk",T("fNar"),nkName(st.nk)]);
+    if(st.nar) items.push(["nar",T("fNar"),"“"+st.nar+"”"]);
+    if(st.len) items.push(["len",T("fLen"),T("len"+st.len)]);
+    if(st.kind) items.push(["kind",T("fKind"),T(st.kind==="chain"?"kChainL":"kFullL")]);
+  }
+  $("chips").innerHTML=items.map(([k,l,val])=>`<button class="fchip" data-chip="${k}" title="${T("remove")}"><span class="tag">${l}</span> ${esc(val)} <span aria-hidden="true">×</span></button>`).join("");
+  $("chips").hidden=!items.length;
+}
+
+// ---------- drawing ----------
+Object.assign(I18N.en,{tools:"Filter and sort",books:"books",results:"Search results",refL:"Reference",inbookL:"In-book reference",
+  bookL:"Book",narL:"Narrator",to:"to",browse:"Browse the books",all:"All hadith",
+  auth_bukhari:"Imam Muhammad ibn Ismail al-Bukhari",auth_muslim:"Imam Muslim ibn al-Hajjaj al-Naysaburi",pick:"Choose a collection, or search both."});
+Object.assign(I18N.ar,{tools:"التصفية والترتيب",books:"كتابًا",results:"نتائج البحث",refL:"المرجع",inbookL:"المرجع داخل الكتاب",
+  bookL:"الكتاب",narL:"الراوي",to:"إلى",browse:"تصفّح الكتب",all:"كل الأحاديث",
+  auth_bukhari:"الإمام محمد بن إسماعيل البخاري",auth_muslim:"الإمام مسلم بن الحجاج النيسابوري",pick:"اختر مجموعة، أو ابحث في المجموعتين."});
+
+const GAP=/[ً-ٰٟـ'`‘’̀-ͯ]*/.source, SPACE=/[\s–-]+/.source;
+function hlRegex(){
+  if(!terms||!terms.inc.length||st.scope==="narrator"||st.scope==="book") return null;
+  const alt=terms.inc.map(t=>[...t].map(ch=>{
+    if(ch===" ") return SPACE;
+    if(ch==="ا") return "[اأإآٱ]";
+    if(ch==="ي") return "[يى]";
+    if(ch==="ه") return "[هة]";
+    return rx(ch);
+  }).join(GAP));
+  try{ return new RegExp("(?:"+alt.join("|")+")","gi"); }catch(e){ return null; }
+}
+function hl(text,re){
+  if(!re) return esc(text);
+  let out="",last=0,m; re.lastIndex=0;
+  while((m=re.exec(text))){ if(!m[0]){ re.lastIndex++; continue; }
+    out+=esc(text.slice(last,m.index))+"<mark>"+esc(m[0])+"</mark>"; last=m.index+m[0].length; }
+  return out+esc(text.slice(last));
+}
+function refLabel(r){ return colName(r.c)+" "+(r.ref||(T("book")+" "+r.b+T("sep")+T("hadithN")+" "+r.ib)); }
+function link(r){
+  if(r.c==="bukhari") return "https://sunnah.com/bukhari:"+Math.floor(r.n);
+  return r.ref?"https://sunnah.com/muslim:"+r.ref:"";
+}
+function card(r,re){
+  const bk=BOOKS[r.c+":"+r.b], url=link(r), nm=narName(r);
+  const showEn=st.lang!=="ar"&&r.en, showAr=st.lang!=="en"||!r.en;
+  const en=showEn?`<p class="en" lang="en">${hl(r.en,re)}</p>`:"";
+  const ar=!showAr?"":r.ar===null?`<p class="ar wait">${T("arWait")}</p>`:r.ar?`<p class="ar" lang="ar">${hl(r.ar,re)}</p>`:"";
+  return `<article class="h">
+  <div class="hd"><span class="ref">${esc(refLabel(r))}</span><span class="tag" title="${T("sahihTip")}">${T("sahih")}</span>${r.ch?`<span class="tag" title="${T("chainTip")}">${T("chain")}</span>`:""}</div>
+  <div class="txt${en&&ar?" two":""}">${isAr()?ar+en:en+ar}</div>
+  <dl class="refs">
+    <dt>${T("refL")}</dt><dd>${esc(refLabel(r))}</dd>
+    <dt>${T("inbookL")}</dt><dd>${T("book")} ${r.b}${T("sep")}${T("hadithN")} ${r.ib}</dd>
+    <dt>${T("bookL")}</dt><dd><button class="link" data-book="${r.c}:${r.b}" title="${T("bookTip")}">${esc(bookName(bk))}</button></dd>
+    <dt>${T("narL")}</dt><dd>${r.nar?`<button class="link" data-nar="${esc(nm)}" title="${T("narTip")}">${esc(nm)}</button>`:T("noNar")}</dd>
+  </dl>
+  <div class="ft"><button class="link" data-copy="${r.o}">${T("copy")}</button>${url?`<a href="${url}" target="_blank" rel="noopener">${T("open")}</a>`:""}<span class="tag">${num(W(r))} ${T("words")}</span></div>
+</article>`;
+}
+
+// Which of the three views is on: collections, the books of one collection, or a list of hadith.
+function view(){
+  if(st.v==="stats") return "stats";
+  if(st.q||st.nar||st.nk||st.topic||st.len||st.kind||st.sort!=="order"||st.book) return "list";
+  return st.col==="all"?"cols":"books";
+}
+function bookRange(b){
+  if(b.range===undefined){
+    const refs=ROWS.filter(r=>r.c===b.c&&r.b===b.n&&r.ref).map(r=>r.ref);
+    b.range=refs.length?[refs[0],refs[refs.length-1]]:null;
+  }
+  return b.range?(b.range[0]===b.range[1]?b.range[0]:b.range[0]+" "+T("to")+" "+b.range[1]):"";
+}
+function crumbs(v){
+  const parts=[[T("eye"),"root"]];
+  if(v==="stats") parts.push([T("stats"),""]);
+  else if(st.col!=="all") parts.push([colName(st.col),"col"]);
+  if(st.book&&v!=="stats"){ const b=BOOKS[st.book]; parts.push([b.n+". "+bookName(b),"book"]); }
+  if(v==="list"&&(st.q||st.nar||st.nk||st.topic||st.len||st.kind)) parts.push([T("results"),""]);
+  $("crumbs").innerHTML=parts.map(([t,k],i)=>i===parts.length-1||!k
+    ?`<span class="here">${esc(t)}</span>`:`<button data-crumb="${k}">${esc(t)}</button>`).join(`<span class="sep" aria-hidden="true">›</span>`);
+}
+function draw(keepPlace){
+  const v=view(), list=$("list"), any=st.q||st.col!=="all"||st.book||st.nar||st.nk||st.topic||st.len||st.kind||st.sort!=="order";
+  crumbs(v); chips(v); $("clear").hidden=!any||v==="stats"; $("statsbtn").hidden=v==="stats"; $("tools").hidden=v==="stats";
+  const keep=keepPlace&&v==="list"?Math.max(shown,PAGE):PAGE;
+  list.innerHTML=""; shown=0;
+  if(v==="stats"){ $("count").textContent=T("statsTip"); list.innerHTML=statsHTML(); results=[]; }
+  else if(v==="cols"){
+    $("count").textContent=T("pick");
+    list.innerHTML=`<div class="cols">`+COLS.map(c=>{
+      const nb=Object.values(BOOKS).filter(b=>b.c===c).length, nh=ROWS.filter(r=>r.c===c).length;
+      return `<button class="colcard" data-col="${c}"><span class="t">${esc(colName(c))}</span>${isAr()?"":`<span class="ta" lang="ar">${esc(TITLE_AR[c])}</span>`}
+        <span class="m">${T("auth_"+c)}</span><span class="m">${nb} ${T("books")} · ${num(nh)} ${T("hadith")}</span><span class="go">${T("browse")} ${isAr()?"←":"→"}</span></button>`;
+    }).join("")+`</div>`;
+    results=[];
+  } else if(v==="books"){
+    const bs=Object.values(BOOKS).filter(b=>b.c===st.col);
+    $("count").innerHTML=`<span><b>${bs.length}</b> ${T("books")} · <b>${num(results.length)}</b> ${T("hadith")}</span>`;
+    list.innerHTML=`<div class="books">`+bs.map(b=>`<button class="brow" data-book="${b.c}:${b.n}"><span class="n">${b.n}</span>`+
+      (isAr()?`<span class="ta" lang="ar">${esc(bookName(b))}</span>`:`<span class="t">${esc(b.en)}</span><span class="ta" lang="ar">${esc(b.ar)}</span>`)+
+      `<span class="r">${esc(bookRange(b))}</span></button>`).join("")+`</div>`;
+    results=[];
+  } else {
+    $("count").innerHTML=`<span><b>${num(results.length)}</b> ${T("of")} ${num(ROWS.length)} ${T("hadith")}</span>`;
+    if(!results.length) list.innerHTML=`<div class="empty"><b>${T("none")}</b>${T("noneTip")}</div>`;
+    else{ list.innerHTML=`<div class="hlist" id="hlist"></div>`; more(keep); }
+  }
+}
+function more(n){
+  const box=$("hlist"); if(!box) return;
+  const re=hlRegex(), end=Math.min(shown+(n||PAGE),results.length);
+  let html=""; for(let i=shown;i<end;i++) html+=card(results[i],re);
+  box.insertAdjacentHTML("beforeend",html); shown=end;
+}
+new IntersectionObserver(e=>{ if(e[0].isIntersecting&&shown<results.length) more(); },{rootMargin:"600px"}).observe($("more"));
+
+// ---------- events ----------
+// go(): a step the Back button should undo (opening a collection or a book). apply(): typing and filter changes.
+function go(){ fillBooks(); fillNarrators(); syncControls(); apply(false,true); scrollTo(0,0); }
+function seg(id,key,after){
+  $(id).addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
+    st[key]=b.dataset.v; syncSeg(id,key); if(after) after(); apply(); });
+}
+function syncSeg(id,key){ $(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===st[key]))); }
+seg("col","col",()=>{ fillBooks(); fillNarrators(); });
+seg("lang","lang");
+function setUI(ui){
+  // the narrator box holds a name in the language it was picked in: carry it across
+  const hit=st.nar&&ROWS.find(r=>r.nar&&narName(r)===st.nar);
+  st.ui=ui; st.lang=ui==="ar"?"ar":"both"; if(hit) st.nar=narName(hit);
+  try{ localStorage.setItem("is.hadith.ui",ui); }catch(e){}
+  paintUI(); fillBooks(); fillNarrators(); syncControls(); arState(); apply(true);
+}
+$("ui").addEventListener("click",()=>setUI(isAr()?"en":"ar"));
+let timer; function later(){ clearTimeout(timer); timer=setTimeout(()=>apply(),170); }
+$("q").addEventListener("input",e=>{
+  const had=!!st.q; st.q=e.target.value;
+  if(!had&&st.q&&st.sort==="order"){ st.sort="rel"; $("sort").value="rel"; }      // a new search starts on best match
+  if(had&&!st.q&&st.sort==="rel"){ st.sort="order"; $("sort").value="order"; }
+  later();
+});
+$("nar").addEventListener("input",e=>{ st.nar=e.target.value; later(); });
+[["scope","scope"],["book","book"],["topic","topic"],["len","len"],["kind","kind"],["sort","sort"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{ st[k]=e.target.value; apply(); }));
+function reset(keep){ Object.assign(st,{q:"",scope:"all",col:"all",book:"",topic:"",nar:"",nk:"",len:"",kind:"",sort:"order",v:""},keep||{}); }
+$("statsbtn").addEventListener("click",()=>{ reset({v:"stats"}); go(); });
+$("chips").addEventListener("click",e=>{ const b=e.target.closest("[data-chip]"); if(!b) return; st[b.dataset.chip]=""; go(); });
+$("clear").addEventListener("click",()=>{ reset(); go(); });
+$("crumbs").addEventListener("click",e=>{
+  const b=e.target.closest("[data-crumb]"); if(!b) return;
+  const k=b.dataset.crumb;
+  if(k==="root") reset(); else if(k==="col") reset({col:st.col}); else reset({col:st.col,book:st.book});
+  go();
+});
+$("list").addEventListener("click",e=>{
+  const b=e.target.closest("[data-go],[data-col],[data-book],[data-nar],[data-copy]"); if(!b) return;
+  if(b.dataset.go){                       // a chart: open the hadith behind the bar that was picked
+    const o=JSON.parse(b.dataset.go); if(o.book) o.col=o.book.split(":")[0];
+    reset(o); if(o.len||o.kind||o.nk||o.topic) $("tools").open=true; go();
+  }
+  else if(b.dataset.col){ reset({col:b.dataset.col}); go(); }
+  else if(b.dataset.book){ reset({col:b.dataset.book.split(":")[0],book:b.dataset.book}); go(); }
+  else if(b.dataset.nar){ st.nar=b.dataset.nar; $("tools").open=true; go(); }
+  else{
+    const r=ROWS[+b.dataset.copy], txt=[refLabel(r)+" ("+T("book")+" "+r.b+T("sep")+bookName(BOOKS[r.c+":"+r.b])+")",
+      st.lang!=="ar"?r.en:"",st.lang!=="en"?r.ar||"":""].filter(Boolean).join("\n\n");
+    const done=()=>{ b.textContent=T("copied"); setTimeout(()=>b.textContent=T("copy"),1400); };
+    const fallback=()=>{ const t=document.createElement("textarea"); t.value=txt; document.body.appendChild(t); t.select();
+      try{ document.execCommand("copy"); done(); }catch(err){ b.textContent=T("copyFail"); } t.remove(); };
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done,fallback); else fallback();
+  }
+});
+function syncControls(){
+  $("q").value=st.q; $("scope").value=st.scope; $("book").value=st.book; $("nar").value=st.nar; $("len").value=st.len;
+  $("sort").value=st.sort; $("kind").value=st.kind; $("topic").value=st.topic; syncSeg("col","col"); syncSeg("lang","lang");
+}
+
+// ---------- the view lives in the address, so it can be bookmarked and Back works ----------
+const KEYS=["q","scope","col","book","topic","nar","nk","len","kind","sort","lang","ui","v"];
+function writeHash(push){
+  const p=new URLSearchParams(), def={scope:"all",col:"all",sort:"order",lang:isAr()?"ar":"both",ui:"en"};
+  for(const k of KEYS) if(st[k]&&st[k]!==def[k]) p.set(k,st[k]);
+  const h=p.toString(), url=h?"#"+h:location.pathname+location.search;
+  if((location.hash||"")===(h?"#"+h:"")) return;
+  try{ history[push?"pushState":"replaceState"](null,"",url); }catch(e){}
+}
+function readHash(){
+  const p=new URLSearchParams(location.hash.slice(1));
+  reset(); st.ui="en";
+  try{ if(localStorage.getItem("is.hadith.ui")==="ar") st.ui="ar"; }catch(e){}
+  if(p.get("ui")==="ar"||p.get("ui")==="en") st.ui=p.get("ui");
+  st.lang=isAr()?"ar":"both";
+  for(const k of KEYS) if(k!=="ui"&&p.has(k)) st[k]=p.get(k);
+  if(st.v!=="stats") st.v="";
+  if(!TOPIC[st.topic]) st.topic="";
+  if(st.nk&&!NK[st.nk]) st.nk="";
+  if(!["","1","2","3","4","5","6"].includes(st.len)) st.len="";
+  if(!["","full","chain"].includes(st.kind)) st.kind="";
+  if(!COLS.includes(st.col)) st.col="all";
+  if(st.book&&!BOOKS[st.book]) st.book="";
+  if(st.book) st.col=st.book.split(":")[0];
+  if(!["en","ar","both"].includes(st.lang)) st.lang="both";
+  fillBooks(); fillNarrators(); syncControls();
+  if(st.nar||st.topic||st.len||st.kind||!["order","rel"].includes(st.sort)) $("tools").open=true;
+}
+addEventListener("popstate",()=>{ if(!ROWS.length) return; readHash(); paintUI(); arState(); apply(); });
+try{ if(localStorage.getItem("is.hadith.ui")==="ar"||/(^|[#&])ui=ar(&|$)/.test(location.hash)) st.ui="ar"; if(/(^|[#&])ui=en(&|$)/.test(location.hash)) st.ui="en"; }catch(e){}
+paintUI();
+$("count").textContent=T("loading");
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Islamic Studies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* The shell: a tab bar of topics. Each topic is its own standalone HTML file shown in a frame, and the
+   home tab lists them. One plain white theme: ink on paper, thin rules, no colour. */
+:root{
+  color-scheme:light;
+  --paper:#ffffff; --ink:#15171a; --ink-soft:#5b6066; --rule:#e2e4e7; --wash:#f5f6f7;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+header{flex:none;background:var(--paper);border-bottom:1px solid var(--ink);display:flex;align-items:stretch;padding:0 12px;min-height:50px}
+.brand{display:flex;align-items:center;padding:0 14px 0 4px;margin-right:6px;border-right:1px solid var(--rule);
+  font-family:var(--display);font-weight:900;font-size:16px;letter-spacing:-.01em;white-space:nowrap}
+.tabs{display:flex;align-items:stretch;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:transparent;padding:0 13px;cursor:pointer;color:var(--ink-soft);font-size:14px;font-weight:500;white-space:nowrap;position:relative}
+.tab:hover{color:var(--ink);background:var(--wash)}
+.tab[aria-selected="true"]{color:var(--ink);font-weight:600}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--ink)}
+#standalone{flex:none;align-self:center;display:none;align-items:center;justify-content:center;width:34px;height:32px;margin-left:6px;
+  border:1px solid var(--ink);color:var(--ink);text-decoration:none;font-size:15px}
+#standalone:hover{background:var(--ink);color:var(--paper)}
+
+.stage{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;display:none}
+.view.on{display:block}
+iframe{width:100%;height:100%;border:0;display:block;background:var(--paper)}
+
+#home{overflow-y:auto}
+.col{max-width:720px;margin:0 auto;padding:40px 20px 72px}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(44px,12vw,80px);line-height:.95;letter-spacing:-.03em;margin:14px 0 14px;text-wrap:balance}
+.sub{font-size:18px;color:var(--ink-soft);margin:0;max-width:52ch}
+.topics{margin:36px 0 0;padding:0;list-style:none;border-top:2px solid var(--ink)}
+.topic{display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;align-items:baseline;width:100%;text-align:left;
+  border:0;border-bottom:1px solid var(--rule);background:transparent;padding:20px 0;cursor:pointer}
+.topic:hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.topic .n{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+.topic h2{font-family:var(--display);font-weight:900;font-size:24px;line-height:1.15;letter-spacing:-.01em;margin:0}
+.topic p{grid-column:2;margin:0;color:var(--ink-soft);font-size:15px;max-width:56ch}
+.topic .go{grid-row:1;grid-column:3;font-family:var(--display);font-weight:700;font-size:20px}
+.note{margin-top:22px;font-size:13.5px;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Islamic Studies</div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Topics"></div>
+  <a id="standalone" target="_blank" rel="noopener" title="Open this topic in a new browser tab" aria-label="Open this topic in a new browser tab">↗</a>
+</header>
+<div class="stage" id="stage">
+  <section class="view on" id="home" role="tabpanel">
+    <div class="col">
+      <div class="label">Islamic Studies</div>
+      <h1>Pages for studying Islam.</h1>
+      <p class="sub">Each topic is its own page. Open one in a tab and switch between them freely; each keeps its place while you read the others.</p>
+      <ul class="topics" id="topics"></ul>
+      <p class="note" id="foot"></p>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+// To add a tab, add an entry here.
+const TOPICS=[
+  {id:"hadith", title:"Hadith", file:"hadith.html",
+   blurb:"Sahih al-Bukhari and Sahih Muslim in full, in English and Arabic. Browse book by book, or search and filter."},
+  {id:"story", title:"The Story of Islam", file:"story-of-islam.html",
+   blurb:"A scrolling timeline from Adam to today, prophet by prophet and century by century, with every entry labelled by where the knowledge comes from."},
+  {id:"schools", title:"Schools of Islamic Thought", file:"schools-of-islamic-thought.html",
+   blurb:"The schools of law, creed and practice and how they relate to each other, in English and Arabic."}
+];
+
+const tabsEl=document.getElementById("tabs"), stage=document.getElementById("stage");
+const views={home:document.getElementById("home")}, tabEls={};
+
+function mkTab(id,label){
+  const b=document.createElement("button"); b.className="tab"; b.setAttribute("role","tab");
+  b.setAttribute("aria-selected","false"); b.textContent=label; b.onclick=()=>show(id);
+  tabsEl.appendChild(b); tabEls[id]=b;
+}
+mkTab("home","Home");
+TOPICS.forEach((t,i)=>{
+  mkTab(t.id,t.title);
+  const li=document.createElement("li"), b=document.createElement("button"); b.className="topic"; b.onclick=()=>show(t.id);
+  b.innerHTML=`<span class="n">${String(i+1).padStart(2,"0")}</span><h2>${t.title}</h2><span class="go" aria-hidden="true">→</span><p>${t.blurb}</p>`;
+  li.appendChild(b); document.getElementById("topics").appendChild(li);
+});
+document.getElementById("foot").textContent=TOPICS.length+" topics. Each one is a standalone file that also opens on its own.";
+
+// Frames are made on first visit and kept, so each topic keeps its state.
+function ensureView(t){
+  if(views[t.id]) return;
+  const v=document.createElement("section"); v.className="view"; v.id="v-"+t.id; v.setAttribute("role","tabpanel");
+  const f=document.createElement("iframe"); f.title=t.title; f.src=t.file; v.appendChild(f);
+  stage.appendChild(v); views[t.id]=v;
+}
+let current="home";
+function show(id){
+  const t=TOPICS.find(x=>x.id===id); if(!t) id="home"; else ensureView(t);
+  Object.values(views).forEach(v=>v.classList.remove("on")); views[id].classList.add("on");
+  Object.values(tabEls).forEach(b=>b.setAttribute("aria-selected","false")); tabEls[id].setAttribute("aria-selected","true");
+  const sa=document.getElementById("standalone");
+  if(t){ sa.style.display="flex"; sa.href=t.file; } else sa.style.display="none";
+  current=id;
+  tabEls[id].scrollIntoView({block:"nearest",inline:"nearest"});
+  try{ history.replaceState(null,"",id==="home"?location.pathname+location.search:"#"+id); }catch(e){}
+  try{ localStorage.setItem("is.tab",id); }catch(e){}
+  document.title=t?t.title+" · Islamic Studies":"Islamic Studies";
+}
+tabsEl.addEventListener("keydown",e=>{
+  if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft") return;
+  const order=["home",...TOPICS.map(t=>t.id)], i=order.indexOf(current), n=order.length;
+  e.preventDefault(); show(order[(i+(e.key==="ArrowRight"?1:n-1))%n]); tabEls[current].focus();
+});
+tabsEl.addEventListener("wheel",e=>{
+  if(tabsEl.scrollWidth<=tabsEl.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
+  e.preventDefault(); tabsEl.scrollLeft+=e.deltaY;
+},{passive:false});
+
+// first view: the address, else the last tab, else home
+(function(){
+  let id=location.hash.slice(1);
+  if(!TOPICS.some(t=>t.id===id)){ try{ id=localStorage.getItem("is.tab")||"home"; }catch(e){ id="home"; } }
+  show(id);
+})();
+addEventListener("hashchange",()=>{ const id=location.hash.slice(1)||"home"; if(id!==current) show(id); });
+</script>
+</body>
+</html>
