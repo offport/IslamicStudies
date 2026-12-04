@@ -1,5 +1,7 @@
 # IslamicStudies
 
+**Live site:** https://offport.github.io/IslamicStudies/
+
 Self-contained HTML pages for studying Islam. Open `index.html`: it shows each page under its own tab.
 
 ![The tabbed hub](screenshots/hub.png)
