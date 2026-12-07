@@ -45,6 +45,12 @@ narrators, length, largest books and the longest hadith. Every bar, name and num
 hadith behind it with the matching filter applied, shown as removable chips. Topics group the books of
 both collections by subject (the `TOPICS` table in `hadith.html`).
 
+"Favorite" on any hadith keeps it; "Favorites" (next to Statistics) lists what you kept, and search and the
+filters work inside that list. Its address (`hadith.html#fav=1`) can be bookmarked. The list is stored in the
+reader's browser (`localStorage`, key `is.hadith.fav`), not on a server: each browser and device has its own
+list, and clearing the site's data removes it. A favorite is stored by collection and reference
+(`bukhari:52`, `muslim:866a`), so the list survives a rebuild of the data.
+
 The look is one plain white theme (ink on paper, thin rules), shared with `index.html`.
 
 The data is in `hadith-data/` as plain scripts, so the page also works when opened straight from disk:

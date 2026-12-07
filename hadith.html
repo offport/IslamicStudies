@@ -78,7 +78,17 @@ details summary{cursor:pointer;padding:10px 12px;font-weight:600;font-size:14.5p
 
 .crow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:18px}
 .crow .crumbs{margin-top:0}
-#statsbtn{flex:none;font-size:14.5px}
+#statsbtn,#favbtn{flex:none;font-size:14.5px}
+.crow{flex-wrap:wrap}                      /* on a narrow screen the two buttons drop under the breadcrumb instead of squeezing it */
+.crowr{display:flex;flex:none;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:4px 16px;margin-inline-start:auto}
+/* favorites: a star that fills when the hadith is kept; the list is stored in this browser (localStorage) */
+.star{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;vertical-align:-2px}
+[aria-pressed="true"]>.star{fill:currentColor}
+#favbtn[aria-pressed="true"]{text-decoration-thickness:2px;font-weight:700}
+.favb{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;border:1px solid var(--ink);
+  background:var(--paper);padding:6px 11px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.favb:hover{background:var(--wash)}
+.favb[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .fchip{border:1px solid var(--ink);background:var(--paper);padding:4px 10px;font-size:14px;text-align:start}
 .fchip:hover{background:var(--ink);color:var(--paper)}
@@ -198,7 +208,7 @@ details.about a{color:var(--ink)}
   </div>
 </div>
 
-<div class="crow"><nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav><button class="link" id="statsbtn" type="button" data-i="statsBtn"></button></div>
+<div class="crow"><nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav><div class="crowr"><button class="link" id="favbtn" type="button" aria-pressed="false"></button><button class="link" id="statsbtn" type="button" data-i="statsBtn"></button></div></div>
 <div class="chips" id="chips" hidden></div>
 
 <details class="tools" id="tools">
@@ -265,6 +275,7 @@ details.about a{color:var(--ink)}
       <li><b>Narrator.</b> The name is taken from the opening words of the English translation (for example "Narrated Abu Huraira:"), so it is missing where the translation does not open with a name, and the same person can appear under more than one spelling. The narrator box matches any part of a name: <i>anas</i> finds both Anas and Anas bin Malik.</li>
       <li><b>Grade.</b> Both collections are compilations of hadith their authors graded sahih (authentic), so every entry is marked Sahih. The source carries no separate grade per hadith.</li>
       <li><b>Chain-only reports.</b> Muslim often repeats a hadith only to record another chain of transmitters. These are marked and can be hidden.</li>
+      <li><b>Favorites.</b> Select <i>Favorite</i> on a hadith to keep it, then <i>Favorites</i> at the top to see your list; search and the filters work inside it. The list is stored in this browser on this device, not in an account: another browser or device has its own list, and clearing this site's data removes it.</li>
     </ul>
     <p>Text and numbering: <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener">fawazahmed0/hadith-api</a>. Arabic book titles: <a href="https://github.com/AhmedBaset/hadith-json" target="_blank" rel="noopener">AhmedBaset/hadith-json</a>. Both draw on sunnah.com. The English is the Muhsin Khan translation for Bukhari and the Abdul Hamid Siddiqui translation for Muslim, as carried by those sources.</p>
   </div>
@@ -277,6 +288,7 @@ details.about a{color:var(--ink)}
       <li><b>الراوي.</b> يؤخذ الاسم من مطلع الترجمة الإنجليزية ثم يُحوَّل إلى العربية، ولذلك يغيب حين لا تبدأ الترجمة باسم، وقد يظهر الشخص نفسه بأكثر من صيغة، وتبقى الأسماء التي لم يُتعرَّف عليها بالحروف اللاتينية. خانة الراوي تطابق أي جزء من الاسم: «أنس» يجد أنس وأنس بن مالك.</li>
       <li><b>الدرجة.</b> جمع المؤلفان في المجموعتين ما صحّ عندهما، ولذلك وُسم كل حديث بـ«صحيح». لا يحمل المصدر درجة مستقلة لكل حديث.</li>
       <li><b>روايات الإسناد فقط.</b> يكرر مسلم الحديث كثيرًا ليذكر إسنادًا آخر فقط. هذه الروايات موسومة ويمكن إخفاؤها.</li>
+      <li><b>المفضلة.</b> اختر «أضف للمفضلة» في أي حديث لحفظه، ثم «المفضلة» في الأعلى لعرض قائمتك، ويعمل البحث والتصفية داخلها. تُحفظ القائمة في هذا المتصفح على هذا الجهاز لا في حساب: لكل متصفح أو جهاز قائمته، ومسح بيانات الموقع يحذفها.</li>
     </ul>
     <p>النص والترقيم: <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener">fawazahmed0/hadith-api</a>. أسماء الكتب بالعربية: <a href="https://github.com/AhmedBaset/hadith-json" target="_blank" rel="noopener">AhmedBaset/hadith-json</a>. وكلاهما يعتمد على sunnah.com.</p>
   </div>
@@ -290,7 +302,7 @@ const $=id=>document.getElementById(id);
 const ROWS=[];            // every hadith, in collection order
 const BOOKS={};           // "bukhari:1" -> {c,n,en,ar,count}
 const TITLE={};           // collection id -> English title
-const st={q:"",scope:"all",col:"all",book:"",topic:"",nar:"",nk:"",len:"",kind:"",sort:"order",lang:"both",ui:"en",v:""};
+const st={q:"",scope:"all",col:"all",book:"",topic:"",nar:"",nk:"",len:"",kind:"",fav:"",sort:"order",lang:"both",ui:"en",v:""};
 
 // ---------- interface language ----------
 const I18N={
@@ -341,6 +353,7 @@ function paintUI(){
   document.querySelectorAll("[data-ia]").forEach(e=>e.setAttribute("aria-label",T(e.dataset.ia)));
   $("ui").textContent=T("ui"); $("ui").lang=isAr()?"en":"ar";
   document.title=T("h1");
+  paintFavs();
 }
 
 // ---------- narrator names in Arabic: built word by word from the English spelling ----------
@@ -418,7 +431,8 @@ async function boot(){
     d.rows.forEach((r,i)=>{
       const bk=BOOKS[c+":"+r[2]]; bk.count++;
       const na=r[4]?narAr(r[4]):"";
-      ROWS.push({c,i,o:ROWS.length,n:r[0],ref:r[1],b:r[2],ib:r[3],t:bk.t,nar:r[4],narA:na,nk:r[4]?(na||norm(r[4])):"",ch:r[5],en:r[6],ar:null,
+      const fid=c+":"+(r[1]||"b"+r[2]+"."+r[3]); FID.add(fid);      // the key a favorite is stored under: unique, and the same after a data rebuild
+      ROWS.push({c,i,o:ROWS.length,fid,n:r[0],ref:r[1],b:r[2],ib:r[3],t:bk.t,nar:r[4],narA:na,nk:r[4]?(na||norm(r[4])):"",ch:r[5],en:r[6],ar:null,
         w:r[6]?r[6].split(" ").length:0, wa:0, ht:norm(r[6]), hn:norm(r[4]+" "+na), hb:norm(bk.en+" "+bk.ar), ha:""});
     });
     window.HADITH[c]=null;
@@ -515,6 +529,7 @@ function apply(keepPlace,push){
     if(st.topic&&r.t!==st.topic) return false;
     if(st.nk&&r.nk!==st.nk) return false;
     if(st.kind&&(st.kind==="chain")!==!!r.ch) return false;
+    if(st.fav&&!favs.has(r.fid)) return false;
     if(st.len&&lenBucket(W(r))!==st.len) return false;
     if(terms.num) return numMatch(r);
     for(const t of terms.inc) if(!has(r,t)) return false;
@@ -697,6 +712,51 @@ Object.assign(I18N.ar,{tools:"التصفية والترتيب",books:"كتابً
   auth_bukhari:"الإمام محمد بن إسماعيل البخاري",auth_muslim:"الإمام مسلم بن الحجاج النيسابوري",pick:"اختر مجموعة، أو ابحث في المجموعتين."});
 
 const GAP=/[ً-ٰٟـ'`‘’̀-ͯ]*/.source, SPACE=/[\s–-]+/.source;
+// ---------- favorites: kept in this browser (localStorage), so they are there on the next visit ----------
+// Stored as {"v":1,"items":{"bukhari:52":<time saved, ms>,"muslim:866a":...}} under one key. The key of a hadith is
+// its collection and reference (r.fid), not its position, so the list survives a rebuild of the data.
+Object.assign(I18N.en,{favs:"Favorites",fav:"Favorite",faved:"Favorited",favNone:"No favorites yet.",
+  favNoneTip:"Select Favorite on any hadith to keep it here. Favorites are saved in this browser, on this device.",
+  favFail:"Could not save",favFailTip:"This browser is blocking storage for this page, so favorites cannot be kept."});
+Object.assign(I18N.ar,{favs:"المفضلة",fav:"أضف للمفضلة",faved:"في المفضلة",favNone:"لا توجد أحاديث في المفضلة بعد.",
+  favNoneTip:"اختر «أضف للمفضلة» في أي حديث ليُحفظ هنا. تُحفظ المفضلة في هذا المتصفح على هذا الجهاز.",
+  favFail:"تعذّر الحفظ",favFailTip:"هذا المتصفح يمنع التخزين لهذه الصفحة، فلا يمكن حفظ المفضلة."});
+const FAV_KEY="is.hadith.fav", FID=new Set();
+const STAR='<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.1 6.6 20l1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
+let favs=new Map();                           // fid -> time saved
+// Read the stored list. False when the browser will not let this page read storage: the list in memory is kept then.
+function favLoad(){
+  let raw; try{ raw=localStorage.getItem(FAV_KEY); }catch(e){ return false; }
+  const m=new Map();
+  try{ const d=JSON.parse(raw||"null");
+    if(d&&d.items&&typeof d.items==="object") for(const k of Object.keys(d.items)) if(k.length<60) m.set(k,+d.items[k]||0);
+  }catch(e){}                                 // unreadable data counts as an empty list
+  favs=m; return true;
+}
+function favSave(){
+  try{ localStorage.setItem(FAV_KEY,JSON.stringify({v:1,items:Object.fromEntries(favs)})); return true; }catch(e){ return false; }
+}
+// How many favorites are hadith on this page (a stored key the data no longer has is kept, not counted).
+const favN=()=>{ if(!FID.size) return favs.size; let n=0; for(const k of favs.keys()) if(FID.has(k)) n++; return n; };
+function setFavBtn(b,on){ b.setAttribute("aria-pressed",String(on)); b.lastElementChild.textContent=T(on?"faved":"fav"); }
+function paintFavs(){
+  const top=$("favbtn"); top.innerHTML=STAR+" "+esc(T("favs"))+" ("+num(favN())+")"; top.setAttribute("aria-pressed",String(!!st.fav));
+  document.querySelectorAll("#list [data-fav]").forEach(b=>{ const r=ROWS[+b.dataset.fav]; if(r) setFavBtn(b,favs.has(r.fid)); });
+}
+function favToggle(b){
+  const r=ROWS[+b.dataset.fav]; if(!r) return;
+  favLoad();                                  // another tab may have changed the list since this one read it
+  const was=favs.has(r.fid), at=favs.get(r.fid);
+  if(was) favs.delete(r.fid); else favs.set(r.fid,Date.now());
+  if(!favSave()){                             // storage blocked or full: put the list back and say so
+    if(was) favs.set(r.fid,at); else favs.delete(r.fid);
+    b.lastElementChild.textContent=T("favFail"); b.title=T("favFailTip");
+    setTimeout(()=>{ if(b.isConnected) setFavBtn(b,favs.has(r.fid)); },1800);
+    return;
+  }
+  paintFavs();                                // in the favorites list the hadith stays until the list is next drawn, so a slip can be undone
+}
+
 function hlRegex(){
   if(!terms||!terms.inc.length||st.scope==="narrator"||st.scope==="book") return null;
   const alt=terms.inc.map(t=>[...t].map(ch=>{
@@ -721,12 +781,12 @@ function link(r){
   return r.ref?"https://sunnah.com/muslim:"+r.ref:"";
 }
 function card(r,re){
-  const bk=BOOKS[r.c+":"+r.b], url=link(r), nm=narName(r);
+  const bk=BOOKS[r.c+":"+r.b], url=link(r), nm=narName(r), on=favs.has(r.fid);
   const showEn=st.lang!=="ar"&&r.en, showAr=st.lang!=="en"||!r.en;
   const en=showEn?`<p class="en" lang="en">${hl(r.en,re)}</p>`:"";
   const ar=!showAr?"":r.ar===null?`<p class="ar wait">${T("arWait")}</p>`:r.ar?`<p class="ar" lang="ar">${hl(r.ar,re)}</p>`:"";
   return `<article class="h">
-  <div class="hd"><span class="ref">${esc(refLabel(r))}</span><span class="tag" title="${T("sahihTip")}">${T("sahih")}</span>${r.ch?`<span class="tag" title="${T("chainTip")}">${T("chain")}</span>`:""}</div>
+  <div class="hd"><span class="ref">${esc(refLabel(r))}</span><span class="tag" title="${T("sahihTip")}">${T("sahih")}</span>${r.ch?`<span class="tag" title="${T("chainTip")}">${T("chain")}</span>`:""}<button class="favb" type="button" data-fav="${r.o}" aria-pressed="${on}" aria-label="${T("fav")}: ${esc(refLabel(r))}">${STAR}<span>${T(on?"faved":"fav")}</span></button></div>
   <div class="txt${en&&ar?" two":""}">${isAr()?ar+en:en+ar}</div>
   <dl class="refs">
     <dt>${T("refL")}</dt><dd>${esc(refLabel(r))}</dd>
@@ -741,7 +801,7 @@ function card(r,re){
 // Which of the three views is on: collections, the books of one collection, or a list of hadith.
 function view(){
   if(st.v==="stats") return "stats";
-  if(st.q||st.nar||st.nk||st.topic||st.len||st.kind||st.sort!=="order"||st.book) return "list";
+  if(st.q||st.nar||st.nk||st.topic||st.len||st.kind||st.fav||st.sort!=="order"||st.book) return "list";
   return st.col==="all"?"cols":"books";
 }
 function bookRange(b){
@@ -754,14 +814,17 @@ function bookRange(b){
 function crumbs(v){
   const parts=[[T("eye"),"root"]];
   if(v==="stats") parts.push([T("stats"),""]);
-  else if(st.col!=="all") parts.push([colName(st.col),"col"]);
+  else{
+    if(st.fav) parts.push([T("favs"),"fav"]);       // favorites is a scope: a collection, a book or a search can narrow it
+    if(st.col!=="all") parts.push([colName(st.col),"col"]);
+  }
   if(st.book&&v!=="stats"){ const b=BOOKS[st.book]; parts.push([b.n+". "+bookName(b),"book"]); }
   if(v==="list"&&(st.q||st.nar||st.nk||st.topic||st.len||st.kind)) parts.push([T("results"),""]);
   $("crumbs").innerHTML=parts.map(([t,k],i)=>i===parts.length-1||!k
     ?`<span class="here">${esc(t)}</span>`:`<button data-crumb="${k}">${esc(t)}</button>`).join(`<span class="sep" aria-hidden="true">›</span>`);
 }
 function draw(keepPlace){
-  const v=view(), list=$("list"), any=st.q||st.col!=="all"||st.book||st.nar||st.nk||st.topic||st.len||st.kind||st.sort!=="order";
+  const v=view(), list=$("list"), any=st.q||st.col!=="all"||st.book||st.nar||st.nk||st.topic||st.len||st.kind||st.fav||st.sort!=="order";
   crumbs(v); chips(v); $("clear").hidden=!any||v==="stats"; $("statsbtn").hidden=v==="stats"; $("tools").hidden=v==="stats";
   const keep=keepPlace&&v==="list"?Math.max(shown,PAGE):PAGE;
   list.innerHTML=""; shown=0;
@@ -783,9 +846,11 @@ function draw(keepPlace){
     results=[];
   } else {
     $("count").innerHTML=`<span><b>${num(results.length)}</b> ${T("of")} ${num(ROWS.length)} ${T("hadith")}</span>`;
-    if(!results.length) list.innerHTML=`<div class="empty"><b>${T("none")}</b>${T("noneTip")}</div>`;
+    if(!results.length) list.innerHTML=st.fav&&!favN()?`<div class="empty"><b>${T("favNone")}</b>${T("favNoneTip")}</div>`
+      :`<div class="empty"><b>${T("none")}</b>${T("noneTip")}</div>`;
     else{ list.innerHTML=`<div class="hlist" id="hlist"></div>`; more(keep); }
   }
+  paintFavs();
 }
 function more(n){
   const box=$("hlist"); if(!box) return;
@@ -822,19 +887,22 @@ $("q").addEventListener("input",e=>{
 });
 $("nar").addEventListener("input",e=>{ st.nar=e.target.value; later(); });
 [["scope","scope"],["book","book"],["topic","topic"],["len","len"],["kind","kind"],["sort","sort"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{ st[k]=e.target.value; apply(); }));
-function reset(keep){ Object.assign(st,{q:"",scope:"all",col:"all",book:"",topic:"",nar:"",nk:"",len:"",kind:"",sort:"order",v:""},keep||{}); }
+function reset(keep){ Object.assign(st,{q:"",scope:"all",col:"all",book:"",topic:"",nar:"",nk:"",len:"",kind:"",fav:"",sort:"order",v:""},keep||{}); }
 $("statsbtn").addEventListener("click",()=>{ reset({v:"stats"}); go(); });
+// Favorites opens the whole list; pressed again it lifts just that scope and leaves any search or filter in place.
+$("favbtn").addEventListener("click",()=>{ if(st.fav) st.fav=""; else reset({fav:"1"}); go(); });
 $("chips").addEventListener("click",e=>{ const b=e.target.closest("[data-chip]"); if(!b) return; st[b.dataset.chip]=""; go(); });
 $("clear").addEventListener("click",()=>{ reset(); go(); });
 $("crumbs").addEventListener("click",e=>{
   const b=e.target.closest("[data-crumb]"); if(!b) return;
   const k=b.dataset.crumb;
-  if(k==="root") reset(); else if(k==="col") reset({col:st.col}); else reset({col:st.col,book:st.book});
+  if(k==="root") reset(); else if(k==="fav") reset({fav:"1"}); else if(k==="col") reset({col:st.col,fav:st.fav}); else reset({col:st.col,book:st.book,fav:st.fav});
   go();
 });
 $("list").addEventListener("click",e=>{
-  const b=e.target.closest("[data-go],[data-col],[data-book],[data-nar],[data-copy]"); if(!b) return;
-  if(b.dataset.go){                       // a chart: open the hadith behind the bar that was picked
+  const b=e.target.closest("[data-go],[data-col],[data-book],[data-nar],[data-copy],[data-fav]"); if(!b) return;
+  if(b.dataset.fav) favToggle(b);
+  else if(b.dataset.go){                      // a chart: open the hadith behind the bar that was picked
     const o=JSON.parse(b.dataset.go); if(o.book) o.col=o.book.split(":")[0];
     reset(o); if(o.len||o.kind||o.nk||o.topic) $("tools").open=true; go();
   }
@@ -856,7 +924,7 @@ function syncControls(){
 }
 
 // ---------- the view lives in the address, so it can be bookmarked and Back works ----------
-const KEYS=["q","scope","col","book","topic","nar","nk","len","kind","sort","lang","ui","v"];
+const KEYS=["q","scope","col","book","topic","nar","nk","len","kind","fav","sort","lang","ui","v"];
 function writeHash(push){
   const p=new URLSearchParams(), def={scope:"all",col:"all",sort:"order",lang:isAr()?"ar":"both",ui:"en"};
   for(const k of KEYS) if(st[k]&&st[k]!==def[k]) p.set(k,st[k]);
@@ -876,6 +944,7 @@ function readHash(){
   if(st.nk&&!NK[st.nk]) st.nk="";
   if(!["","1","2","3","4","5","6"].includes(st.len)) st.len="";
   if(!["","full","chain"].includes(st.kind)) st.kind="";
+  if(st.fav!=="1") st.fav="";
   if(!COLS.includes(st.col)) st.col="all";
   if(st.book&&!BOOKS[st.book]) st.book="";
   if(st.book) st.col=st.book.split(":")[0];
@@ -884,7 +953,11 @@ function readHash(){
   if(st.nar||st.topic||st.len||st.kind||!["order","rel"].includes(st.sort)) $("tools").open=true;
 }
 addEventListener("popstate",()=>{ if(!ROWS.length) return; readHash(); paintUI(); arState(); apply(); });
+// Favorites changed in another tab, or the page came back from the browser's back-forward cache: read them again.
+addEventListener("storage",e=>{ if(e.key!==null&&e.key!==FAV_KEY) return; if(!favLoad()) return; if(st.fav&&ROWS.length) apply(true); else paintFavs(); });
+addEventListener("pageshow",e=>{ if(e.persisted&&favLoad()) paintFavs(); });
 try{ if(localStorage.getItem("is.hadith.ui")==="ar"||/(^|[#&])ui=ar(&|$)/.test(location.hash)) st.ui="ar"; if(/(^|[#&])ui=en(&|$)/.test(location.hash)) st.ui="en"; }catch(e){}
+favLoad();
 paintUI();
 $("count").textContent=T("loading");
 boot();
